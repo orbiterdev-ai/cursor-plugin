@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": "node .cursor/hooks/orbiter-cursor-hook.cjs beforeShellExecution",
+        "timeout": 300,
+        "failClosed": true
+      }
+    ],
+    "beforeMCPExecution": [
+      {
+        "command": "node .cursor/hooks/orbiter-cursor-hook.cjs beforeMCPExecution",
+        "timeout": 300,
+        "failClosed": true
+      }
+    ],
+    "beforeReadFile": [
+      {
+        "command": "node .cursor/hooks/orbiter-cursor-hook.cjs beforeReadFile",
+        "timeout": 300,
+        "failClosed": true
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "node .cursor/hooks/orbiter-cursor-hook.cjs preToolUse",
+        "matcher": ".*",
+        "timeout": 300,
+        "failClosed": true
+      }
+    ],
+    "afterFileEdit": [
+      {
+        "command": "node .cursor/hooks/orbiter-cursor-hook.cjs afterFileEdit",
+        "timeout": 15,
+        "failClosed": false
+      }
+    ],
+    "stop": [
+      {
+        "command": "node .cursor/hooks/orbiter-cursor-hook.cjs stop",
+        "timeout": 15,
+        "failClosed": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "orbiter-dev",
+  "displayName": "Orbiter Dev",
+  "version": "1.0.0",
+  "description": "One-tap human sign-off on iOS and Android (Face ID and Android biometrics) when AI agents run high-risk shell, MCP, cloud, or sensitive file actions in Cursor.",
+  "author": {
+    "name": "Orbiter Dev",
+    "url": "https://orbiterdev.ai"
+  },
+  "homepage": "https://orbiterdev.ai/setup",
+  "repository": "https://github.com/orbiterdev-ai/cursor-plugin",
+  "license": "MIT",
+  "logo": "./assets/logo.png",
+  "keywords": [
+    "orbiter",
+    "cursor",
+    "hooks",
+    "approvals",
+    "human-in-the-loop",
+    "security",
+    "governance",
+    "mcp",
+    "ios",
+    "android",
+    "biometric"
+  ],
+  "hooks": "./hooks/hooks.json",
+  "mcpServers": "./mcp.json",
+  "rules": "./rules/",
+  "skills": "./skills/"
+}

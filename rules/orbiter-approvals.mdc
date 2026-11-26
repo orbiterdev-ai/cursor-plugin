@@ -1,0 +1,13 @@
+---
+description: Require one-tap Orbiter Dev mobile biometric sign-off (iOS and Android) before running high-risk shell, database, cloud, publishing, or sensitive file actions.
+alwaysApply: true
+---
+
+# Orbiter Dev Pre-Execution Governance
+
+When executing high-risk, irreversible, external, or credential-sensitive actions in Cursor:
+
+1. Deterministic Cursor 3 lifecycle hooks (`beforeShellExecution`, `beforeMCPExecution`, `beforeReadFile`, `preToolUse`) automatically pause risky commands, external MCP mutations, and sensitive file accesses and route them to your paired phone on iOS (Face ID via APNs) or Android (Android biometrics via FCM).
+2. For multi-step deployments, production migrations, or external mutations where you want explicit operator review in advance, call the Hosted Orbiter MCP tools (`orbiter_request_approval` followed by `orbiter_await_approval`).
+3. Never proceed if a hook denies execution or if mobile approval is rejected, timed out, or unreachable. Report the exact block reason clearly and wait for operator instruction.
+4. Never include raw API keys, bearer tokens, passwords, or private keys in approval descriptions or tool arguments.
