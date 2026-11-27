@@ -6,13 +6,13 @@
   },
   "metadata": {
     "description": "Official Orbiter Dev plugin catalog for Cursor 3: fail-closed lifecycle hooks and hosted OAuth 2.1 MCP for one-tap iOS and Android biometric sign-off.",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   "plugins": [
     {
       "name": "orbiter-dev",
       "displayName": "Orbiter Dev",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "description": "One-tap human sign-off on iOS and Android (Face ID and Android biometrics) when AI agents run high-risk shell, MCP, cloud, or sensitive file actions in Cursor.",
       "source": ".",
       "category": "Security",

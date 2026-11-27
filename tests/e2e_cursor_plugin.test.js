@@ -196,7 +196,7 @@ test('1. Cursor 3 manifests, hooks.json, mcp.json, MDC rule, SKILL.md, CI, asset
   const mcpConfig = readJson('mcp.json');
 
   assert.equal(pluginManifest.name, 'orbiter-dev');
-  assert.equal(pluginManifest.version, '1.0.0');
+  assert.equal(pluginManifest.version, '1.0.1');
   assert.equal(pluginManifest.license, 'MIT');
   assert.equal(pluginManifest.homepage, 'https://orbiterdev.ai/setup');
   assert.equal(pluginManifest.repository, 'https://github.com/orbiterdev-ai/cursor-plugin');
@@ -245,6 +245,16 @@ test('1. Cursor 3 manifests, hooks.json, mcp.json, MDC rule, SKILL.md, CI, asset
   }
   assert.match(ciYaml, /gitleaks_8\.30\.1_linux_x64\.tar\.gz/);
   assert.match(ciYaml, /551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb/);
+
+  // Verify CodeQL v4 workflow exists and pins every action to a 40-char commit SHA
+  const codeqlYaml = fs.readFileSync(path.join(PLUGIN_ROOT, '.github', 'workflows', 'codeql.yml'), 'utf8');
+  const codeqlUses = [...codeqlYaml.matchAll(/uses:\s*([^\s#]+)/g)].map((m) => m[1]);
+  assert.ok(codeqlUses.length >= 3, 'codeql.yml must pin all action invocations');
+  for (const ref of codeqlUses) {
+    assert.match(ref, /^[^@]+@[0-9a-f]{40}$/, `CodeQL action ref must be pinned to 40-char commit SHA: ${ref}`);
+  }
+  assert.match(codeqlYaml, /github\/codeql-action\/init@915412ff23e8b7659517e607487dbeae018f2934/);
+  assert.match(codeqlYaml, /github\/codeql-action\/analyze@915412ff23e8b7659517e607487dbeae018f2934/);
 
   // Brand assets exist and have valid headers + LF SVG
   const svgText = fs.readFileSync(path.join(PLUGIN_ROOT, 'assets', 'logo.svg'), 'utf8');

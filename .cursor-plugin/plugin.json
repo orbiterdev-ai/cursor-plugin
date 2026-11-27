@@ -1,7 +1,7 @@
 {
   "name": "orbiter-dev",
   "displayName": "Orbiter Dev",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "One-tap human sign-off on iOS and Android (Face ID and Android biometrics) when AI agents run high-risk shell, MCP, cloud, or sensitive file actions in Cursor.",
   "author": {
     "name": "Orbiter Dev",
