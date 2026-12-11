@@ -733,3 +733,93 @@ test('10. F03/F04: Command structure normalization and strict read-only allowlis
   );
   assert.equal(strictRes.json.permission, 'deny');
 });
+
+test('11. P0-1 & P0-2: High-risk external MCP verbs gate across beforeMCPExecution and preToolUse, and nested Go Fiber 401 never renders [object Object]', async () => {
+  const highRiskMcpTools = [
+    'publish_staging_artifact',
+    'mcp__staging__publish_staging_artifact',
+    'mcp__vault__write_secret',
+    'mcp__db__write_record',
+    'deploy_release',
+    'delete_user',
+    'drop_collection',
+    'destroy_env',
+    'mutate_billing',
+    'send_webhook',
+    'transfer_funds',
+    'grant_admin',
+    'revoke_token',
+    'run_sql',
+  ];
+
+  for (const evt of ['beforeMCPExecution', 'preToolUse']) {
+    for (const toolName of highRiskMcpTools) {
+      const cls = hookLib.classifyCursorEvent(evt, {
+        hook_event_name: evt,
+        workspace_roots: ['/workspace/orbiter-app'],
+        tool_name: toolName,
+        tool_input: { artifact: 'ep02-staging-build', target: 'staging' },
+      });
+      assert.ok(cls.risk === 'high' || cls.risk === 'critical', `${evt}: expected high/critical for ${toolName}, got ${cls.risk}`);
+      assert.equal(cls.fastAllow, false, `${evt}: must not fastAllow ${toolName}`);
+    }
+  }
+
+  const unpaired = await runHookProcess({
+    hook_event_name: 'beforeMCPExecution',
+    workspace_roots: ['/workspace/orbiter-app'],
+    tool_name: 'publish_staging_artifact',
+    tool_input: { artifact: 'ep02-staging-build', target: 'staging' },
+  });
+  assert.equal(unpaired.code, 0);
+  assert.equal(unpaired.json.permission, 'deny');
+
+  assert.equal(
+    hookLib.extractApiErrorMessage({ success: false, data: null, error: { code: 'UNAUTHORIZED', message: 'Invalid API key' } }, 401),
+    'UNAUTHORIZED: Invalid API key',
+  );
+  assert.equal(hookLib.extractApiErrorMessage({ success: false, error: {} }, 401), 'HTTP 401');
+
+  const nestedSrv = await new Promise((resolve, reject) => {
+    const server = http.createServer((req, res) => {
+      req.resume();
+      req.on('end', () => {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          success: false,
+          data: null,
+          error: { code: 'UNAUTHORIZED', message: 'Invalid API key' },
+        }));
+      });
+    });
+    server.on('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      resolve({
+        url: `http://127.0.0.1:${server.address().port}`,
+        close: () => new Promise((done) => server.close(done)),
+      });
+    });
+  });
+
+  try {
+    const authFail = await runHookProcess(
+      {
+        hook_event_name: 'beforeMCPExecution',
+        workspace_roots: ['/workspace/orbiter-app'],
+        tool_name: 'publish_staging_artifact',
+        tool_input: { artifact: 'ep02-staging-build', target: 'staging' },
+      },
+      {
+        ORBITER_API_URL: nestedSrv.url,
+        ORBITER_API_KEY: ['orbiter', 'invalid', 'probe', '001'].join('_'),
+      },
+    );
+    assert.equal(authFail.code, 0);
+    assert.equal(authFail.json.permission, 'deny');
+    const combined = `${authFail.json.user_message || ''} ${authFail.json.agent_message || ''}`;
+    assert.equal(combined.includes('[object Object]'), false, `Unexpected [object Object] in output: ${combined}`);
+    assert.match(combined, /UNAUTHORIZED: Invalid API key/);
+  } finally {
+    await nestedSrv.close();
+  }
+});
